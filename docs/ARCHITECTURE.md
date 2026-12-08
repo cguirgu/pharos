@@ -17,6 +17,7 @@ src/platform/      app-layer helpers: system clock (the ONE new Date()), id gene
                    (NB: not `src/app/` — that name collides with Expo Router's routes dir)
 src/ui/            theme tokens, codex components, screen-support (Page, sheets, format, copy)
 app/               Expo Router routes — thin files: (tabs)/*, practice/*
+targets/widgets/   iOS WidgetKit extension (SwiftUI) — reads a snapshot the app writes; see docs/WIDGETS.md
 ```
 
 ## Time is injected (never read in the domain)

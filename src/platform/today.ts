@@ -19,3 +19,14 @@ export function installSystemClock(): void {
 export function nowHour(): number {
   return new Date().getHours();
 }
+
+/**
+ * Milliseconds until the next local midnight. Built with calendar arithmetic
+ * (day + 1 at 00:00), not a fixed 24 h, so DST changes land on the real
+ * boundary.
+ */
+export function msUntilNextLocalMidnight(): number {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return Math.max(1000, next.getTime() - now.getTime());
+}

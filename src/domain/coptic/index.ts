@@ -18,6 +18,7 @@ export {
 export { seasonOn, isParamon } from './seasons';
 export { feastsOn, primaryFeast, isMajorLordFeast } from './feasts';
 export { fastingOn } from './fasting';
+export { liturgicalLabel } from './label';
 export {
   gregorianToJDN,
   jdnToGregorian,

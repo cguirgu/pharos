@@ -34,6 +34,13 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   ios: {
     bundleIdentifier: 'com.pharosapp.app',
+    // Needed by @bacons/apple-targets to sign the widget extension (targets/widgets).
+    appleTeamId: 'T482H327KL',
+    // Shared App Group: the app writes the widget snapshot here and the widget
+    // extension reads it (docs/WIDGETS.md). The widget target mirrors this list.
+    entitlements: {
+      'com.apple.security.application-groups': ['group.com.pharosapp.app'],
+    },
     supportsTablet: false,
     // Sign in with Apple — the only third-party login we offer (alongside
     // email/password), so this satisfies Guideline 4.8.
@@ -49,7 +56,9 @@ const config: ExpoConfig = {
       NSPrivacyAccessedAPITypes: [
         {
           NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
-          NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+          // CA92.1: the app's own defaults. 1C8F.1: the App Group defaults
+          // shared with our home-screen widgets (same developer, same app).
+          NSPrivacyAccessedAPITypeReasons: ['CA92.1', '1C8F.1'],
         },
       ],
     },
@@ -101,6 +110,8 @@ const config: ExpoConfig = {
       },
     ],
     'expo-secure-store',
+    // iOS home-screen + lock-screen widgets (SwiftUI, targets/widgets).
+    '@bacons/apple-targets',
   ],
   // typedRoutes is intentionally OFF: its generated route union only refreshes
   // under `expo start`, which made `tsc` reject valid new routes. Hrefs are
