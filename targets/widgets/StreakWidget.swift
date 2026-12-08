@@ -82,14 +82,21 @@ struct StreakWidgetView: View {
                     .font(.system(size: 20, weight: .semibold, design: .serif))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
+                    .opacity(entry.streak.isStale ? 0.5 : 1)
+                if entry.streak.isStale {
+                    // Stale: the count may be out of date; tap to refresh.
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 9, weight: .semibold))
+                }
             }
-            .opacity(entry.streak.isStale ? 0.5 : 1)
         }
     }
 
     @ViewBuilder
     private var inline: some View {
-        if let n = entry.streak.number {
+        if entry.streak.isStale {
+            Label("Streak · open to update", systemImage: "flame")
+        } else if let n = entry.streak.number {
             Label("\(n)-day streak", systemImage: "flame.fill")
         } else {
             Text("Coptic Daily")

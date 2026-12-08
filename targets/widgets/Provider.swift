@@ -68,7 +68,7 @@ struct Provider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<PharosEntry>) -> Void) {
-        let calendar = Calendar.current
+        let calendar = DayKey.calendar
         let now = Date()
         let snapshot = WidgetSnapshot.load()
 

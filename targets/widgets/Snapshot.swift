@@ -54,22 +54,31 @@ struct WidgetSnapshot: Codable {
     }
 }
 
-/// "YYYY-MM-DD" keys in the device's local calendar, matching `dateKey` in JS.
+/// "YYYY-MM-DD" civil-date keys, matching `dateKey` in JS. Always Gregorian in
+/// the device's time zone, whatever calendar the user prefers (Buddhist,
+/// Islamic, Japanese…), so keys match what the app writes.
 enum DayKey {
-    static func key(for date: Date, calendar: Calendar = .current) -> String {
+    /// Computed each time so a time-zone change is picked up.
+    static var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = .current
+        return c
+    }
+
+    static func key(for date: Date, calendar: Calendar = DayKey.calendar) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     /// Local midnight of the day a key names.
-    static func date(for key: String, calendar: Calendar = .current) -> Date? {
+    static func date(for key: String, calendar: Calendar = DayKey.calendar) -> Date? {
         let parts = key.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
         return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
     }
 
     /// Whole days from `a` to `b` (positive when `b` is later).
-    static func days(from a: String, to b: String, calendar: Calendar = .current) -> Int? {
+    static func days(from a: String, to b: String, calendar: Calendar = DayKey.calendar) -> Int? {
         guard let da = date(for: a, calendar: calendar), let db = date(for: b, calendar: calendar) else { return nil }
         return calendar.dateComponents([.day], from: da, to: db).day
     }
@@ -88,8 +97,8 @@ extension WidgetSnapshot {
         todayRest: false,
         week: [.kept, .kept, .rest, .kept, .kept, .kept, .pending],
         days: (0..<14).map { i in
-            let date = Calendar.current.date(byAdding: .day, value: i, to: Date()) ?? Date()
-            let wd = Calendar.current.component(.weekday, from: date) - 1
+            let date = DayKey.calendar.date(byAdding: .day, value: i, to: Date()) ?? Date()
+            let wd = DayKey.calendar.component(.weekday, from: date) - 1
             let wedFri = wd == 3 || wd == 5
             return WidgetDay(
                 date: DayKey.key(for: date),

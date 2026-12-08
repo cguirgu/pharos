@@ -16,8 +16,8 @@ Widgets can't run our JavaScript, so the app writes one JSON **snapshot** to a
 shared App Group and the widgets only read it.
 
 ```
-useRule / useClock change, or app comes to the foreground
-  → src/state/widgets.ts       syncWidgets() (debounced 500 ms)
+useAuth / useRule / useClock change, app comes to the foreground, or local midnight
+  → src/state/widgets.ts       syncWidgets() (debounced 500 ms; sign-out is immediate)
   → src/domain/widgets.ts      buildWidgetSnapshot()   ← pure, tested
   → src/platform/widgets.ts    writeWidgetSnapshot()   ← skips if unchanged
   → UserDefaults(suite: group.com.pharosapp.app)["widgetSnapshot.v1"]
@@ -33,8 +33,19 @@ useRule / useClock change, or app comes to the foreground
 - **No-op elsewhere:** on Android, web, Expo Go, jest, or any build without
   the native module, `writeWidgetSnapshot` does nothing. So JS shipped over the
   air to an older binary is safe.
-- **Sign-out:** `useRule.clear()` triggers a sync with `signedIn: false`, so
-  no personal numbers stay on the widget. The fast timeline still shows.
+- **Sign-out / account deletion:** written **immediately** (no debounce) with
+  `signedIn: false`, so no personal numbers stay on the widget even if the app
+  is killed right after. The fast timeline still shows.
+- **Signed-out launch:** once the session is restored and there is no
+  account, the public snapshot is written even though the rule store never
+  loads. This also repairs any personal snapshot a crash left behind.
+- **New day:** the clock is re-read on every foreground and at each local
+  midnight while the app stays open (`msUntilNextLocalMidnight` in
+  `src/platform/today.ts`).
+- **Calendars:** day keys are always Gregorian (`DayKey.calendar` in Swift),
+  so they match the app even on a phone set to the Buddhist or Islamic calendar.
+- **Privacy:** the widget extension has its own `PrivacyInfo.xcprivacy`
+  (UserDefaults, reason `1C8F.1`); the app's manifest lists `1C8F.1` too.
 
 ## The snapshot
 
@@ -62,7 +73,7 @@ The streak depends on logs, so the widget only trusts it as far as it can:
 |---|---|
 | same day | the exact streak, "3 of 5 kept today", the week dots |
 | the next day, and `day` was complete | the streak still stands; "Not yet kept today" |
-| anything else | the last streak, dimmed, with "Open to update" |
+| anything else | the last streak, dimmed, with "Open to update" (lock screen: a refresh arrow, or "Streak · open to update" inline) |
 
 ## Building and testing
 
@@ -75,6 +86,10 @@ The streak depends on logs, so the widget only trusts it as far as it can:
   and sets up its provisioning profile and the App Group.
 - Prebuild writes `Info.plist`, `generated.entitlements` and `Assets.xcassets`
   into `targets/widgets/`. They are generated and git-ignored.
+  `PrivacyInfo.xcprivacy` is hand-written and committed.
+- **Ship the widgets in a new app version.** `runtimeVersion` follows the app
+  version, so a version bump keeps over-the-air bundles from before the widgets
+  (which can't update or clear the snapshot) off widget-capable binaries.
 
 ## Adding a widget
 
