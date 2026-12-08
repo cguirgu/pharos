@@ -2,7 +2,7 @@
  * Display formatting for the codex voice: weekday + "the sixth of June",
  * liturgical day labels, and measure subtitles.
  */
-import type { CivilDate, DayInfo } from '../domain/coptic';
+import type { CivilDate } from '../domain/coptic';
 import { weekday } from '../domain/coptic';
 import type { Practice } from '../domain/rule';
 import { cadenceSummary } from '../domain/rule';
@@ -26,11 +26,7 @@ export function folioDate(d: CivilDate): string {
 }
 
 /** Right-hand liturgical label: feast, else season + day-number, else Coptic date. */
-export function liturgicalLabel(info: DayInfo): string {
-  if (info.feast) return info.feast.name;
-  if (info.season) return `Day ${info.season.dayNumber} · ${info.season.name}`;
-  return `${info.coptic.day} ${info.coptic.monthName}`;
-}
+export { liturgicalLabel } from '../domain/coptic';
 
 /** Subtitle under a practice name: cadence + measure hint. */
 export function practiceSubtitle(p: Practice): string {

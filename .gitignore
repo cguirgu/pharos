@@ -24,3 +24,12 @@ AuthKey_*.p8
 
 # Generated App Store screenshots (npm run screenshots)
 .screenshots/
+
+# Native projects are generated at build time (Expo CNG). Never commit them.
+/ios/
+/android/
+
+# Files @bacons/apple-targets generates into widget targets at prebuild.
+/targets/*/Assets.xcassets/
+/targets/*/generated.entitlements
+/targets/*/Info.plist

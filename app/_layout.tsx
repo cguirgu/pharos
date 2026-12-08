@@ -31,6 +31,7 @@ import { ErrorBoundary } from '../src/ui/ErrorBoundary';
 import { WhatsNewSheet } from '../src/ui/WhatsNewSheet';
 import { useWhatsNew } from '../src/state/whatsNew';
 import { APP_VERSION } from '../src/lib/config';
+import { startWidgetSync } from '../src/state/widgets';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -62,6 +63,10 @@ export default function RootLayout() {
       await useNotifications.getState().reschedule();
     });
   }, [loadAuth]);
+
+  // Keep the iOS home-screen widgets in step with the rule and the date
+  // (no-op off iOS and in Expo Go). Also re-reads the clock on foreground.
+  useEffect(() => startWidgetSync(), []);
 
   // Decide whether this launch is the first after an update. Runs once; the
   // store writes the seen-marker on a first install so a new user never meets
